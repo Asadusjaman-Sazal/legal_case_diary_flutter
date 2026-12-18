@@ -46,6 +46,7 @@ class SeedMigrationRunner {
     _NamedMigration('seed_v4', _checksumV4, _applySeedV4),
     _NamedMigration('seed_v5', _checksumV5, _applySeedV5),
     _NamedMigration('seed_v6', _checksumV6, _applySeedV6),
+    _NamedMigration('seed_v7', _checksumV7, _applySeedV7),
   ];
 
   /// Checksum for seed_v1 – base64-encoded SHA-256 of the version string.
@@ -125,6 +126,20 @@ class SeedMigrationRunner {
       (prev, b) => ((prev * 31) ^ b) & 0x7FFFFFFF,
     );
     return base64Encode(utf8.encode('seed_v6:$hash'));
+  }
+
+  /// Checksum for seed_v7, which renames the mislabelled Divisional
+  /// Commissioner court to Additional Divisional Commissioner and adds three
+  /// new courts (Special District & Sessions Judge, AC (Land) Kanchpur Circle,
+  /// and Office of the Divisional Commissioner).
+  static String get _checksumV7 {
+    const payload = 'seed_v7_courts_rename_and_new_courts';
+    final bytes = utf8.encode(payload);
+    final hash = bytes.fold<int>(
+      0,
+      (prev, b) => ((prev * 31) ^ b) & 0x7FFFFFFF,
+    );
+    return base64Encode(utf8.encode('seed_v7:$hash'));
   }
 
   // ---------------------------------------------------------------------------
@@ -258,6 +273,14 @@ class SeedMigrationRunner {
   /// hyphen correction takes the label every other built-in carries. The same
   /// upsert and `is_user_modified` guard leave a user-edited row alone.
   static Future<void> _applySeedV6(AppDatabase db) => _applySeedV5(db);
+
+  /// Renames the mislabelled Divisional Commissioner court and adds three new
+  /// courts. Re-running `_seedCourts` upserts every built-in court id, so the
+  /// renamed rows take their new labels and the new rows are inserted, while
+  /// rows the user modified are preserved by the `is_user_modified` guard.
+  static Future<void> _applySeedV7(AppDatabase db) async {
+    await _seedCourts(db);
+  }
 
   // ---------------------------------------------------------------------------
   // Individual seed helpers (all use INSERT OR REPLACE for idempotency)

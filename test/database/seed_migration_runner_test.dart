@@ -42,7 +42,7 @@ void main() {
 
     test('applies seed_v1 and inserts all reference data', () async {
       final applied = await runner.runMigrations();
-      expect(applied, 6);
+      expect(applied, 7);
 
       final categories = await db.select(db.courtCategories).get();
       final caseCategories = await db.select(db.caseCategories).get();
@@ -206,9 +206,9 @@ void main() {
       );
       expect(merged.last, 'পাওয়ার অব অ্যাটর্নি আইন, ২০১২');
 
-      // Migration ledger must record all six seeds.
+      // Migration ledger must record all seven seeds.
       final migrations = await db.select(db.seedMigrations).get();
-      expect(migrations, hasLength(6));
+      expect(migrations, hasLength(7));
       expect(
         migrations.map((m) => m.migrationId),
         containsAll([
@@ -218,6 +218,7 @@ void main() {
           'seed_v4',
           'seed_v5',
           'seed_v6',
+          'seed_v7',
         ]),
       );
       expect(migrations.every((m) => m.checksum.isNotEmpty), true);
@@ -228,7 +229,7 @@ void main() {
       'does not re-apply a migration already recorded in the ledger',
       () async {
         final first = await runner.runMigrations();
-        expect(first, 6);
+        expect(first, 7);
 
         final second = await runner.runMigrations();
         expect(second, 0);

@@ -184,7 +184,7 @@ void main() {
     expect(civil.where((name) => name.startsWith('District and Sessions')), isEmpty);
     expect(
       civilBn.followedBy(criminalBn).where((name) => name.contains(fold('জেলা ও দায়রা'))),
-      hasLength(2),
+      hasLength(3),
     );
   });
 
@@ -368,7 +368,7 @@ void main() {
           'manikganj',
           'narayanganj',
         };
-        expect(lowerCourtNames, hasLength(950));
+        expect(lowerCourtNames, hasLength(953));
         expect(
           lowerCourtNames.map((court) => court.district).toSet(),
           expectedDistricts,

@@ -126,7 +126,7 @@ void main() {
         <String, int>{
           'court_categories': 8,
           'case_categories': 9,
-          'courts': 1016,
+          'courts': 1019,
           'steps': 209,
           'case_types': 167,
           'on_behalfs': 40,
